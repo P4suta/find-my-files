@@ -44,10 +44,10 @@ jobs:
               - '.github/workflows/cargo-audit.yml'
       - uses: $/.github/actions/rust-toolchain
         if: github.event_name != 'pull_request' || steps.changes.outputs.dependencies == 'true'
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
         if: github.event_name != 'pull_request' || steps.changes.outputs.dependencies == 'true'
         with:
-          tool: cargo-audit@0.22.2
+          tool: cargo-audit@0.23.0
           fallback: none
       - name: cargo audit (engine)
         if: github.event_name != 'pull_request' || steps.changes.outputs.dependencies == 'true'
