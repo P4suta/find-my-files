@@ -105,13 +105,13 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # zizmor: ignore[superfluous-actions] The repository requires a pinned setup action.
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
         with:
           tool: |
             cargo-mutants@27.1.0
-            cargo-nextest@0.9.151
+            cargo-nextest@0.9.152
           fallback: none
 
       - name: Run the trusted Rust mutation controller against target data
@@ -236,11 +236,11 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # zizmor: ignore[superfluous-actions] The repository requires a pinned setup action.
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 11.0.100
+          dotnet-version: 11.0.101
 
       - name: Run the trusted C# mutation controller against target data
         shell: pwsh
@@ -477,7 +477,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # zizmor: ignore[superfluous-actions] The repository requires a pinned setup action.
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Independently verify both mutation evidence sets
         shell: pwsh
