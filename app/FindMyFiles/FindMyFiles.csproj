@@ -238,7 +238,7 @@
          Serilog.Sinks.Async — a synchronous sink keeps the last line on a hard
          crash ("don't go silent"). -->
     <PackageReference Include="Serilog" Version="[4.4.0]" />
-    <PackageReference Include="Serilog.Sinks.File" Version="[7.0.0]" />
+    <PackageReference Include="Serilog.Sinks.File" Version="[8.0.0]" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="[0.7.1]" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinUIAnalyzer" Version="[0.7.1]" PrivateAssets="all" />
     <!-- Extra build-time analyzers (convention hardening). Analyzer-only:
