@@ -25,10 +25,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: "v2026.11.2"
-          sha256: 490326d33fcde0686f1280f69b9b021e1842ee2bbd71249c1ebadc2a0efad26b
+          version: "v2026.12.10"
+          sha256: 4cc2b8ad625d4a5a408aa992dd0b225cca4eb370f207ac3657eeba1b28a286bd
           install: false
 
       - name: Check pins against latest (beyond-pin)
