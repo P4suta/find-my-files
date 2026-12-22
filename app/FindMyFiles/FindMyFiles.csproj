@@ -40,6 +40,7 @@
          can't silently regress. -->
     <WindowsPackageType>None</WindowsPackageType>
     <SelfContained>true</SelfContained>
+    <FmfMinimumRuntimeVersion>10.0.16</FmfMinimumRuntimeVersion>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <Platforms>x64</Platforms>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -104,6 +105,13 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
+
+  <ItemGroup>
+    <KnownFrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WPF;Microsoft.WindowsDesktop.App.WindowsForms;Microsoft.AspNetCore.App">
+      <LatestRuntimeFrameworkVersion
+        Condition="'%(TargetFramework)' == 'net10.0' and $([MSBuild]::VersionLessThan('%(LatestRuntimeFrameworkVersion)', '$(FmfMinimumRuntimeVersion)'))">$(FmfMinimumRuntimeVersion)</LatestRuntimeFrameworkVersion>
+    </KnownFrameworkReference>
+  </ItemGroup>
 
   <Target Name="FmfValidateArtifactKind"
           BeforeTargets="BeforeBuild"
