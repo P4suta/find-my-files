@@ -71,6 +71,27 @@ fn yaml(source: &str) -> Yaml {
 }
 
 #[test]
+fn nuget_inventory_leaves_version_updates_to_renovate() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/dependabot.yml");
+    assert!(path.is_file());
+    let config = yaml(&std::fs::read_to_string(path).expect("Dependabot configuration"));
+    assert_eq!(config["version"].as_i64(), Some(2));
+
+    let mut locations = BTreeSet::new();
+    for entry in config["updates"].as_vec().expect("update entries") {
+        if entry["package-ecosystem"].as_str() == Some("nuget") {
+            assert_eq!(entry["open-pull-requests-limit"].as_i64(), Some(0));
+            assert!(entry["cooldown"]["default-days"].as_i64() >= Some(7));
+            assert!(locations.insert(entry["directory"].as_str().expect("NuGet directory")));
+        }
+    }
+    assert_eq!(
+        locations,
+        BTreeSet::from(["/", "/app/FindMyFiles", "/app/FindMyFiles.Tests"])
+    );
+}
+
+#[test]
 fn windows_just_installations_reject_the_unzip_only_installer() {
     let unzip_only = "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39";
     let mut installers = BTreeSet::new();
