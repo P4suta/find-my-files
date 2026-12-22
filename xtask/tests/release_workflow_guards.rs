@@ -325,6 +325,58 @@ fn release_pr_guards_match_the_configured_component_branch() {
 }
 
 #[test]
+fn release_lock_calculation_only_checks_out_the_protected_commit() {
+    let workflows = yaml_rust2::YamlLoader::load_from_str(include_str!(
+        "../../.github/workflows/release-please.yml"
+    ))
+    .expect("release workflow");
+    let jobs = &workflows[0]["jobs"];
+    let job = &jobs["sync-release-lock"];
+    assert_eq!(job["permissions"]["contents"].as_str(), Some("read"));
+    let steps = job["steps"].as_vec().expect("lockfile steps");
+    let checkouts: Vec<_> = steps
+        .iter()
+        .filter(|step| {
+            step["uses"]
+                .as_str()
+                .is_some_and(|name| name.starts_with("actions/checkout@"))
+        })
+        .collect();
+    assert_eq!(checkouts.len(), 1);
+    let inputs = &checkouts[0]["with"];
+    assert_eq!(expression(&inputs["ref"]), "github.sha");
+    assert_eq!(inputs["persist-credentials"].as_bool(), Some(false));
+
+    let head = steps
+        .iter()
+        .find(|step| step["id"].as_str() == Some("head"))
+        .expect("pinned release manifest");
+    assert_eq!(
+        expression(&head["env"]["BRANCH"]),
+        "needs.release-please.outputs.pr_branch"
+    );
+    let script = head["with"]["script"]
+        .as_str()
+        .expect("manifest validation");
+    assert_ordered(
+        script,
+        &[
+            "branch !==",
+            "github.rest.git.getRef(",
+            "github.rest.repos.getContent(",
+            "ref: sha",
+            "candidate.equals(",
+            "fs.writeFileSync(",
+            "core.setOutput(\"sha\", sha)",
+        ],
+    );
+    assert_eq!(
+        expression(&job["outputs"]["head_sha"]),
+        "steps.head.outputs.sha"
+    );
+}
+
+#[test]
 fn release_lock_commit_uses_the_graphql_branch_name_field() {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
