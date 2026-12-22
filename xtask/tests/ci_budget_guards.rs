@@ -71,6 +71,39 @@ fn yaml(source: &str) -> Yaml {
 }
 
 #[test]
+fn windows_just_installations_reject_the_unzip_only_installer() {
+    let unzip_only = "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39";
+    for source in [
+        CI,
+        ADMIN,
+        include_str!("../../.github/workflows/nightly.yml"),
+    ] {
+        let workflow = yaml(source);
+        let mut found = false;
+        for (name, job) in workflow["jobs"].as_hash().expect("workflow jobs") {
+            if !job["runs-on"]
+                .as_str()
+                .is_some_and(|os| os.starts_with("windows-"))
+            {
+                continue;
+            }
+            for step in job["steps"].as_vec().expect("Windows job steps") {
+                if step["with"]["tool"]
+                    .as_str()
+                    .is_some_and(|tools| tools.contains("just@"))
+                {
+                    let action = step["uses"].as_str().expect("tool installer");
+                    assert_ne!(action, unzip_only, "{name:?} must work without unzip");
+                    assert_eq!(step["with"]["fallback"].as_str(), Some("none"));
+                    found = true;
+                }
+            }
+        }
+        assert!(found, "missing Windows installation of just");
+    }
+}
+
+#[test]
 fn only_fast_gates_use_changed_path_filters() {
     let ci = yaml(CI);
     let filter_step = ci["jobs"]["changes"]["steps"]
