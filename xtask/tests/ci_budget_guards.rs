@@ -287,6 +287,28 @@ fn automatic_admin_runs_are_weekly_and_benchmarks_only_smoke() {
 }
 
 #[test]
+fn codeql_pairs_pull_request_results_but_filters_main_by_language() {
+    let codeql = yaml(CODEQL);
+    let jobs = &codeql["jobs"];
+    let outputs = &jobs["changes"]["outputs"];
+    for (job, language, other) in [
+        ("analyze", "csharp", "actions"),
+        ("analyze-actions", "actions", "csharp"),
+    ] {
+        let selector = format!(
+            "steps.paths.outputs.{language} == 'true' || (github.event_name == 'pull_request' && steps.paths.outputs.{other} == 'true')"
+        );
+        let selected = outputs[language].as_str().expect("language selector");
+        assert_eq!(selected, format!("${{{{ {selector} }}}}"));
+        let run = format!(
+            "!cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.{language} == 'true')"
+        );
+        let condition = jobs[job]["if"].as_str().expect("analysis condition");
+        assert_eq!(condition, format!("${{{{ {run} }}}}"));
+    }
+}
+
+#[test]
 fn static_and_dependency_scans_keep_their_checks_but_filter_pr_inputs() {
     let codeql = yaml(CODEQL);
     assert!(!codeql["on"]["schedule"].is_badvalue());
