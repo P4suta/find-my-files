@@ -110,6 +110,35 @@ mod tests {
     }
 
     #[test]
+    fn download_pages_explain_filename_visibility_before_setup() {
+        let base = scratch("setup");
+        let _ = fsx::force_remove_dir_all(&base);
+        let (_, book) = write_required_sources(&base);
+        let site = base.join("site");
+        assemble(&paths::repo_root().join("site"), &book, &site).unwrap();
+
+        for (page, notice, advice) in [
+            (
+                "index.html",
+                "開く権限のないファイルの名前やパス",
+                "検索を有効にしないでください",
+            ),
+            (
+                "en/index.html",
+                "names and paths of files you don't have permission to open",
+                "leave search off",
+            ),
+        ] {
+            let html = fs::read_to_string(site.join(page)).unwrap();
+            let (intro, start) = html.split_once(r#"<section id="start">"#).unwrap();
+            let link = r#"href="https://github.com/P4suta/find-my-files/releases""#;
+            assert!(intro.split_once(link).unwrap().0.contains(notice));
+            assert!(start.split_once(link).unwrap().0.contains(advice));
+        }
+        fsx::force_remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
     fn assembly_replaces_the_whole_site_without_stale_assets() {
         let base = scratch("replace");
         let _ = fsx::force_remove_dir_all(&base);
