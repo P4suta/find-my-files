@@ -96,24 +96,52 @@ jobs:
     outputs:
       head_sha: ${{ steps.head.outputs.sha }}
     steps:
-      - name: Check out the mutable Release PR branch without write credentials
+      - name: Check out the protected main commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release-please.outputs.pr_branch }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 1
 
-      - name: Pin the checked-out Release PR head
+      - name: Apply only the workspace version from the pinned Release PR head
         id: head
-        shell: bash
-        run: |
-          set -euo pipefail
-          sha="$(git rev-parse HEAD)"
-          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::invalid Release PR head '$sha'"
-            exit 1
-          fi
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          BRANCH: ${{ needs.release-please.outputs.pr_branch }}
+        with:
+          script: |
+            const fs = require("node:fs");
+            const branch = process.env.BRANCH;
+            if (branch !== "release-please--branches--main--components--find-my-files") {
+              throw new Error("Unexpected Release PR branch");
+            }
+            const { data: head } = await github.rest.git.getRef({
+              ...context.repo, ref: `heads/${branch}`,
+            });
+            const { sha, type } = head.object;
+            if (type !== "commit" || !/^[0-9a-f]{40}$/.test(sha)) {
+              throw new Error("Invalid Release PR head");
+            }
+            const path = "engine/Cargo.toml";
+            const { data } = await github.rest.repos.getContent({
+              ...context.repo, path, ref: sha,
+            });
+            if (data.type !== "file" || data.encoding !== "base64") {
+              throw new Error("Expected a regular Cargo manifest");
+            }
+            const candidate = Buffer.from(data.content, "base64");
+            const base = fs.readFileSync(path, "utf8");
+            const stanza = /^(\[workspace\.package\]\r?\nversion = ")(\d+\.\d+\.\d+)"$/m;
+            const version = candidate.toString("utf8").match(stanza)?.[2];
+            if (!version || version.split(".").some(part => /^0\d/.test(part))) {
+              throw new Error("Expected a stable workspace version");
+            }
+            const updated = base.replace(stanza, (_, prefix) => `${prefix}${version}"`);
+            if (updated === base || !candidate.equals(Buffer.from(updated))) {
+              throw new Error("The Release PR must change only the workspace version in engine/Cargo.toml");
+            }
+            fs.writeFileSync(path, updated);
+            core.setOutput("sha", sha);
 
       - name: Set up Rust only to calculate Cargo.lock
         uses: $/.github/actions/rust-toolchain
