@@ -11,6 +11,45 @@
 
 const SBOM_MONITOR_WORKFLOW: &str = include_str!("../../.github/workflows/sbom-monitor.yml");
 
+#[test]
+fn release_inventory_checks_share_the_verified_tool_installer() {
+    let load = |source: &str| {
+        yaml_rust2::YamlLoader::load_from_str(source)
+            .expect("valid workflow")
+            .remove(0)
+    };
+    let nightly = load(include_str!("../../.github/workflows/nightly.yml"));
+    let installer = nightly["jobs"]["build"]["steps"]
+        .as_vec()
+        .expect("nightly steps")
+        .iter()
+        .find_map(|step| {
+            step["uses"]
+                .as_str()
+                .filter(|name| name.starts_with("taiki-e/install-action@"))
+        })
+        .expect("installer tested by the Windows build");
+    let pins = include_str!("../../mise.toml")
+        .parse::<toml_edit::DocumentMut>()
+        .expect("tool pins");
+    let version = pins["tools"]["github:google/osv-scanner"]
+        .as_str()
+        .expect("scanner pin");
+    let tool = format!("osv-scanner@{version}");
+    let monitor = load(SBOM_MONITOR_WORKFLOW);
+    let release = load(include_str!("../../.github/actions/sbom-scan/action.yml"));
+    for steps in [&monitor["jobs"]["scan"]["steps"], &release["runs"]["steps"]] {
+        let step = steps
+            .as_vec()
+            .expect("inventory steps")
+            .iter()
+            .find(|step| step["with"]["tool"].as_str() == Some(tool.as_str()))
+            .expect("install the pinned scanner");
+        assert_eq!(step["uses"].as_str(), Some(installer));
+        assert_eq!(step["with"]["fallback"].as_str(), Some("none"));
+    }
+}
+
 fn between<'a>(text: &'a str, start: &str, end: &str) -> &'a str {
     let (_, tail) = text
         .split_once(start)
