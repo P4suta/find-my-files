@@ -117,6 +117,34 @@ fn toolchain_selection_belongs_to_mise_alone() {
 }
 
 #[test]
+fn all_rust_workspaces_resolve_patched_serde_json() {
+    for directory in ["engine", "engine/fuzz", "xtask"] {
+        let lock = fs::read_to_string(repo().join(directory).join("Cargo.lock"))
+            .expect("read the workspace lockfile")
+            .parse::<toml_edit::DocumentMut>()
+            .expect("valid Cargo.lock");
+        let mut packages = lock["package"]
+            .as_array_of_tables()
+            .expect("locked packages")
+            .iter()
+            .filter(|package| package["name"].as_str() == Some("serde_json"))
+            .peekable();
+        assert!(packages.peek().is_some());
+        for package in packages {
+            let version = package["version"].as_str().expect("serde_json version");
+            let parts: [u64; 3] = version
+                .split('.')
+                .map(|part| part.parse().expect("stable numeric version"))
+                .collect::<Vec<_>>()
+                .try_into()
+                .expect("three version components");
+            eprintln!("{directory} uses serde_json {version}");
+            assert!(parts >= [1, 0, 157]);
+        }
+    }
+}
+
+#[test]
 fn xtask_is_its_own_workspace_and_never_an_engine_member() {
     let engine = ENGINE_MANIFEST
         .parse::<toml_edit::DocumentMut>()
