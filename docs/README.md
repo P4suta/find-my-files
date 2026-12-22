@@ -4,6 +4,10 @@ Early Windows x64 releases are available from the [GitHub Releases page](https:/
 
 The app searches file names and doesn't index file contents.
 
+Search results can include the names and paths of files you don't have permission to open.
+Windows still checks your permissions when you open a file.
+On a shared PC, leave search off if filenames must stay private between accounts.
+
 Unpack the Windows x64 release archive.
 Run `FindMyFiles.exe` from the extracted root.
 Enter a filename such as `report-2026.pdf` in the app's `Search by file name…` box.
