@@ -206,6 +206,9 @@ jobs:
         with:
           tool: cargo-nextest@0.9.151,just@1.59.0
           fallback: none
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.100
       - run: cargo fmt --all --check
         working-directory: xtask
       - run: cargo clippy --locked --all-targets -- -D warnings
