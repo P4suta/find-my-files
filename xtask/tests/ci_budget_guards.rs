@@ -77,6 +77,7 @@ fn windows_just_installations_reject_the_unzip_only_installer() {
         CI,
         ADMIN,
         include_str!("../../.github/workflows/nightly.yml"),
+        include_str!("../../.github/workflows/release.yml"),
     ] {
         let workflow = yaml(source);
         let mut found = false;
