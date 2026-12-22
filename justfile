@@ -17,11 +17,11 @@ doctor:
 
 # ── Daily loop ───────────────────────────────────────────────────────────
 
-# Type-check without codegen — the fast inner loop
+[doc('Check the generated contract and all engine targets supported on this host')]
 [group('daily')]
 [working-directory('engine')]
 check: check-contract
-    cargo check --locked --workspace --all-targets
+    cargo check --locked --workspace --all-targets{{ if os() == "windows" { "" } else { " --exclude fmf-cli --exclude fmf-ffi --exclude fmf-service" } }}
 
 [doc('Fast contract-drift tripwire — gen-contract --check, sub-second warm')]
 [group('daily')]
@@ -88,12 +88,12 @@ lint: lint-engine lint-xtask lint-text lint-actions lint-comments proof-check
 [doc('Check comment policy and sentence-based source prose')]
 [group('hygiene')]
 lint-comments:
-    ocomment check --jobs 2 --format github engine app xtask .github mise.toml lefthook.yml renovate.local.json5
+    mise x -- ocomment check --jobs 2 --format github engine app xtask .github mise.toml lefthook.yml renovate.local.json5
 
 [doc('Remove redundant comments and normalize source prose')]
 [group('hygiene')]
 comments-fix:
-    ocomment fix --jobs 2 --format github engine app xtask .github mise.toml lefthook.yml renovate.local.json5
+    mise x -- ocomment fix --jobs 2 --format github engine app xtask .github mise.toml lefthook.yml renovate.local.json5
 
 [doc('Check proof inventory, unwind bounds, assertions, and reachability checks')]
 [group('quality')]

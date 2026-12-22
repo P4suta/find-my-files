@@ -9,6 +9,40 @@ const CODEQL: &str = include_str!("../../.github/workflows/codeql.yml");
 const AUDIT: &str = include_str!("../../.github/workflows/cargo-audit.yml");
 
 #[test]
+fn check_runs_the_contract_and_all_supported_engine_targets() {
+    let plan = std::process::Command::new("just")
+        .args(["--color", "never", "--dry-run", "check"])
+        .output()
+        .expect("inspect the check recipe");
+    let commands = String::from_utf8(plan.stderr).expect("read the check plan");
+    assert!(plan.status.success(), "{commands}");
+    let targets = if cfg!(windows) {
+        "cargo check --locked --workspace --all-targets"
+    } else {
+        "cargo check --locked --workspace --all-targets --exclude fmf-cli --exclude fmf-ffi --exclude fmf-service"
+    };
+    assert_eq!(
+        commands.lines().collect::<Vec<_>>(),
+        [
+            "cargo run --locked -q -p fmf-contract --bin gen-contract -- --check",
+            targets,
+        ]
+    );
+
+    let failure = std::process::Command::new("just")
+        .arg("check")
+        .env("CARGO_BUILD_JOBS", "invalid-job-count")
+        .output()
+        .expect("run the check recipe with invalid Cargo settings");
+    assert!(!failure.status.success());
+    let error = String::from_utf8_lossy(&failure.stderr);
+    assert!(
+        error.contains("invalid-job-count") && error.contains("check-contract"),
+        "{error}"
+    );
+}
+
+#[test]
 fn pre_push_uses_the_native_gate_without_shell_conditionals() {
     let hooks = yaml(include_str!("../../lefthook.yml"));
     let verify = hooks["pre-push"]["jobs"]
@@ -34,6 +68,39 @@ fn yaml(source: &str) -> Yaml {
     let mut documents = YamlLoader::load_from_str(source).expect("valid YAML");
     assert_eq!(documents.len(), 1, "one YAML document");
     documents.remove(0)
+}
+
+#[test]
+fn windows_just_installations_reject_the_unzip_only_installer() {
+    let unzip_only = "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39";
+    let mut installers = BTreeSet::new();
+    for source in [
+        CI,
+        ADMIN,
+        include_str!("../../.github/workflows/nightly.yml"),
+        include_str!("../../.github/workflows/release.yml"),
+    ] {
+        let workflow = yaml(source);
+        let mut windows = false;
+        for (name, job) in workflow["jobs"].as_hash().expect("workflow jobs") {
+            for step in job["steps"].as_vec().into_iter().flatten() {
+                if step["with"]["tool"]
+                    .as_str()
+                    .is_some_and(|tools| tools.contains("just@"))
+                {
+                    let action = step["uses"].as_str().expect("tool installer");
+                    assert_ne!(action, unzip_only, "{name:?} must work without unzip");
+                    assert_eq!(step["with"]["fallback"].as_str(), Some("none"));
+                    installers.insert(action.to_owned());
+                    windows |= job["runs-on"]
+                        .as_str()
+                        .is_some_and(|os| os.starts_with("windows-"));
+                }
+            }
+        }
+        assert!(windows, "missing Windows installation of just");
+    }
+    assert_eq!(installers.len(), 1, "use the installer tested in CI");
 }
 
 #[test]
