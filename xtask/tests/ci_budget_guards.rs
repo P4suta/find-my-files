@@ -9,6 +9,40 @@ const CODEQL: &str = include_str!("../../.github/workflows/codeql.yml");
 const AUDIT: &str = include_str!("../../.github/workflows/cargo-audit.yml");
 
 #[test]
+fn check_runs_the_contract_and_all_supported_engine_targets() {
+    let plan = std::process::Command::new("just")
+        .args(["--color", "never", "--dry-run", "check"])
+        .output()
+        .expect("inspect the check recipe");
+    let commands = String::from_utf8(plan.stderr).expect("read the check plan");
+    assert!(plan.status.success(), "{commands}");
+    let targets = if cfg!(windows) {
+        "cargo check --locked --workspace --all-targets"
+    } else {
+        "cargo check --locked --workspace --all-targets --exclude fmf-cli --exclude fmf-ffi --exclude fmf-service"
+    };
+    assert_eq!(
+        commands.lines().collect::<Vec<_>>(),
+        [
+            "cargo run --locked -q -p fmf-contract --bin gen-contract -- --check",
+            targets,
+        ]
+    );
+
+    let failure = std::process::Command::new("just")
+        .arg("check")
+        .env("CARGO_BUILD_JOBS", "invalid-job-count")
+        .output()
+        .expect("run the check recipe with invalid Cargo settings");
+    assert!(!failure.status.success());
+    let error = String::from_utf8_lossy(&failure.stderr);
+    assert!(
+        error.contains("invalid-job-count") && error.contains("check-contract"),
+        "{error}"
+    );
+}
+
+#[test]
 fn pre_push_uses_the_native_gate_without_shell_conditionals() {
     let hooks = yaml(include_str!("../../lefthook.yml"));
     let verify = hooks["pre-push"]["jobs"]
