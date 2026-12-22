@@ -25,8 +25,8 @@ jobs:
       contents: read
       pull-requests: read # Permission: Select analysis from the changed PR files.
     outputs:
-      csharp: ${{ steps.paths.outputs.csharp }}
-      actions: ${{ steps.paths.outputs.actions }}
+      csharp: ${{ steps.paths.outputs.csharp == 'true' || (github.event_name == 'pull_request' && steps.paths.outputs.actions == 'true') }}
+      actions: ${{ steps.paths.outputs.actions == 'true' || (github.event_name == 'pull_request' && steps.paths.outputs.csharp == 'true') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
