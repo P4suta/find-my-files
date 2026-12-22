@@ -80,15 +80,9 @@ fn windows_just_installations_reject_the_unzip_only_installer() {
         include_str!("../../.github/workflows/release.yml"),
     ] {
         let workflow = yaml(source);
-        let mut found = false;
+        let mut installers = BTreeSet::new();
         for (name, job) in workflow["jobs"].as_hash().expect("workflow jobs") {
-            if !job["runs-on"]
-                .as_str()
-                .is_some_and(|os| os.starts_with("windows-"))
-            {
-                continue;
-            }
-            for step in job["steps"].as_vec().expect("Windows job steps") {
+            for step in job["steps"].as_vec().into_iter().flatten() {
                 if step["with"]["tool"]
                     .as_str()
                     .is_some_and(|tools| tools.contains("just@"))
@@ -96,11 +90,11 @@ fn windows_just_installations_reject_the_unzip_only_installer() {
                     let action = step["uses"].as_str().expect("tool installer");
                     assert_ne!(action, unzip_only, "{name:?} must work without unzip");
                     assert_eq!(step["with"]["fallback"].as_str(), Some("none"));
-                    found = true;
+                    installers.insert(action);
                 }
             }
         }
-        assert!(found, "missing Windows installation of just");
+        assert_eq!(installers.len(), 1, "use one installer per workflow");
     }
 }
 
