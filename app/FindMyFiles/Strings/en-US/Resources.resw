@@ -93,7 +93,9 @@
   <data name="MnuOpenPath.Text" xml:space="preserve"><value>Open folder and select file</value></data>
   <data name="MnuCopyPath.Text" xml:space="preserve"><value>Copy path</value></data>
   <data name="SetupTitle.Text" xml:space="preserve"><value>Get file search ready</value></data>
-  <data name="SetupBody.Text" xml:space="preserve"><value>Find My Files uses a local Windows service to index NTFS drives. Enable it once with administrator permission. To repair an earlier setup, open Settings and repair.</value></data>
+  <data name="SetupBody.Text" xml:space="preserve"><value>Search results can include the names and paths of files you don't have permission to open.
+An administrator must enable the local Windows service once to index NTFS drives.
+To fix a previous setup, select Settings and repair.</value></data>
   <data name="EnableSearch.Content" xml:space="preserve"><value>Enable search</value></data>
   <data name="SetupRecovery.Content" xml:space="preserve"><value>Settings and repair</value></data>
   <data name="SettingsDialogRoot.Title" xml:space="preserve"><value>Settings</value></data>
