@@ -73,6 +73,7 @@ fn yaml(source: &str) -> Yaml {
 #[test]
 fn windows_just_installations_reject_the_unzip_only_installer() {
     let unzip_only = "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39";
+    let mut installers = BTreeSet::new();
     for source in [
         CI,
         ADMIN,
@@ -80,7 +81,7 @@ fn windows_just_installations_reject_the_unzip_only_installer() {
         include_str!("../../.github/workflows/release.yml"),
     ] {
         let workflow = yaml(source);
-        let mut installers = BTreeSet::new();
+        let mut windows = false;
         for (name, job) in workflow["jobs"].as_hash().expect("workflow jobs") {
             for step in job["steps"].as_vec().into_iter().flatten() {
                 if step["with"]["tool"]
@@ -90,12 +91,16 @@ fn windows_just_installations_reject_the_unzip_only_installer() {
                     let action = step["uses"].as_str().expect("tool installer");
                     assert_ne!(action, unzip_only, "{name:?} must work without unzip");
                     assert_eq!(step["with"]["fallback"].as_str(), Some("none"));
-                    installers.insert(action);
+                    installers.insert(action.to_owned());
+                    windows |= job["runs-on"]
+                        .as_str()
+                        .is_some_and(|os| os.starts_with("windows-"));
                 }
             }
         }
-        assert_eq!(installers.len(), 1, "use one installer per workflow");
+        assert!(windows, "missing Windows installation of just");
     }
+    assert_eq!(installers.len(), 1, "use the installer tested in CI");
 }
 
 #[test]
