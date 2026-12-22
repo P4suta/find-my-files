@@ -93,7 +93,9 @@
   <data name="MnuOpenPath.Text" xml:space="preserve"><value>フォルダーを開いてファイルを選択</value></data>
   <data name="MnuCopyPath.Text" xml:space="preserve"><value>パスをコピー</value></data>
   <data name="SetupTitle.Text" xml:space="preserve"><value>ファイル検索を準備しましょう</value></data>
-  <data name="SetupBody.Text" xml:space="preserve"><value>NTFS ドライブを高速に索引するため、ローカルの Windows サービスを使います。初回だけ管理者の許可で有効にします。以前の設定を修復する場合は「設定と修復」を開いてください。</value></data>
+  <data name="SetupBody.Text" xml:space="preserve"><value>開く権限のないファイルの名前やパスも検索結果に表示される場合があります。
+NTFS ドライブを索引するローカルの Windows サービスを有効にするには、初回のみ管理者の許可が必要です。
+以前の設定を修復する場合は「設定と修復」を選んでください。</value></data>
   <data name="EnableSearch.Content" xml:space="preserve"><value>検索を有効にする</value></data>
   <data name="SetupRecovery.Content" xml:space="preserve"><value>設定と修復</value></data>
   <data name="SettingsDialogRoot.Title" xml:space="preserve"><value>設定</value></data>

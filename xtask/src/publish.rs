@@ -603,11 +603,16 @@ const README: &str = "\
 FindMyFiles — fast filename search for Windows
 ==============================================
 
->> To start: double-click  FindMyFiles.exe  (here, in this folder).
+Search results can include the names and paths of files you don't have permission to open.
+Windows still checks your permissions when you open a file.
+On a shared PC, leave search off if filenames must stay private between accounts.
 
-The app files live in  app\\ . On first launch, choose Enable Search and accept the one Windows administrator prompt.
-This registers the on-demand search service;
-the app itself stays unprivileged and starts the service only when needed.
+>> To start, double-click FindMyFiles.exe in the extracted folder.
+
+The app files are in the app folder.
+On first launch, choose Enable search and accept the one Windows administrator prompt.
+Windows registers the on-demand search service.
+The app runs without administrator privileges and starts the service only when needed.
 
 Data is stored outside this extracted folder:
   %ProgramData%\\find-my-files\\  service, index, service settings, engine logs
@@ -631,11 +636,16 @@ Apache-2.0  -  https://github.com/P4suta/find-my-files
 FindMyFiles — Windows 向け 高速ファイル名検索
 ==============================================
 
->> 起動: このフォルダーの  FindMyFiles.exe  をダブルクリック。
+開く権限のないファイルの名前やパスも検索結果に表示される場合があります。
+ファイルを開く際は Windows がアクセス権を確認します。
+共有 PC でアカウント間のファイル名を非公開に保つ必要がある場合は、検索を有効にしないでください。
 
-アプリ本体は  app\\  にあります。初回起動時に「検索を有効にする」を選び、
-Windows の管理者許可を1回承認します。これでオンデマンド検索サービスが登録
-されます。アプリ自体は非特権のままで、必要なときだけサービスを起動します。
+>> 起動するには、展開先の FindMyFiles.exe をダブルクリックします。
+
+アプリ本体は app フォルダーにあります。
+初回起動時に「検索を有効にする」を選び、管理者の許可を求める Windows の画面で承認します。
+Windows が検索サービスを登録します。
+アプリは管理者権限を使わず、必要なときだけサービスを起動します。
 
 データは展開先フォルダーの外に保存されます:
   %ProgramData%\\find-my-files\\  サービス、索引、サービス設定、エンジンログ
@@ -806,6 +816,24 @@ mod tests {
         assert!(FIRST_PARTY_PES
             .iter()
             .all(|(source, _)| *source != "app/fmf.exe"));
+    }
+
+    #[test]
+    fn setup_guides_explain_filename_visibility_before_launch() {
+        let english = "names and paths of files you don't have permission to open";
+        let japanese = "開く権限のないファイルの名前やパス";
+        for (guide, launch, notice) in [
+            (README, ">> To start", english),
+            (README, ">> 起動", japanese),
+            (
+                include_str!("../../docs/README.md"),
+                "Run `FindMyFiles.exe`",
+                english,
+            ),
+        ] {
+            let (before, _) = guide.split_once(launch).expect("launch instructions");
+            assert!(before.contains(notice));
+        }
     }
 
     #[test]

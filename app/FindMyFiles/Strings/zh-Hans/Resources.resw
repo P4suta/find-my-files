@@ -93,7 +93,9 @@
   <data name="MnuOpenPath.Text" xml:space="preserve"><value>打开文件夹并选中文件</value></data>
   <data name="MnuCopyPath.Text" xml:space="preserve"><value>复制路径</value></data>
   <data name="SetupTitle.Text" xml:space="preserve"><value>准备文件搜索</value></data>
-  <data name="SetupBody.Text" xml:space="preserve"><value>Find My Files 使用本机 Windows 服务快速索引 NTFS 驱动器。首次启用需要管理员授权。如需修复之前的设置，请打开“设置与修复”。</value></data>
+  <data name="SetupBody.Text" xml:space="preserve"><value>搜索结果可能包含你无权打开的文件的名称和路径。
+首次启用本机 Windows 服务为 NTFS 驱动器建立索引时，需要管理员授权。
+如需修复之前的设置，请选择“设置与修复”。</value></data>
   <data name="EnableSearch.Content" xml:space="preserve"><value>启用搜索</value></data>
   <data name="SetupRecovery.Content" xml:space="preserve"><value>设置与修复</value></data>
   <data name="SettingsDialogRoot.Title" xml:space="preserve"><value>设置</value></data>
