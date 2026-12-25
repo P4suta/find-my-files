@@ -76,7 +76,8 @@ gh attestation verify FILE --bundle BUNDLE --repo P4suta/find-my-files --format 
 
 `BUNDLE` is the file that the first command writes.
 Accept `FILE` only when each printed line is the repository ID.
-Add `--predicate-type https://cyclonedx.org/bom` to the second command to verify the SBOM attestations of the ZIP.
+Add `--predicate-type https://cyclonedx.org/bom` to the second command to verify the two SBOM attestations of the ZIP.
+Accept them only when the command prints two lines, because it omits an attestation that fails.
 
 ## Resume an existing draft
 
