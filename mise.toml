@@ -41,7 +41,7 @@ os = ["linux/x64"]
 version_list_url = "https://api.github.com/repos/Z3Prover/z3/releases/latest"
 version_json_path = ".tag_name"
 
-[tools."cargo:https://github.com/P4suta/OComment"]
+[tools."cargo:https://github.com/34dipity/OComment"]
 version = "rev:8aaf39a3e2e8b97717c539fe52786c3eca793312"
 crate = "ocomment"
 bin = "ocomment"

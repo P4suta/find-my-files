@@ -17,7 +17,7 @@ version = "0.1.1"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"
-repository = "https://github.com/P4suta/find-my-files"
+repository = "https://github.com/34dipity/find-my-files"
 publish = false
 
 [workspace.lints.rust]
