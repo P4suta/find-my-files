@@ -60,13 +60,19 @@ $firstParty = @(
   "app\fmf-service.exe", "app\fmf_engine.dll"
 )
 foreach ($path in $firstParty) { signtool verify /pa /tw /v $path }
-gh attestation verify find-my-files-vX.Y.Z-win-x64.zip --repo 34dipity/find-my-files
+gh attestation verify find-my-files-vX.Y.Z-win-x64.zip --repo 34dipity/find-my-files `
+  --predicate-type https://github.com/P4suta/find-my-files/attestations/release/v1
+gh attestation verify find-my-files-vX.Y.Z-win-x64.zip --repo 34dipity/find-my-files `
+  --predicate-type https://cyclonedx.org/bom --format json --jq length
 ```
+
+The first predicate type is a fixed identifier, so it keeps the former login.
+The last command prints `2` when both SBOM attestations pass, because it omits an attestation that fails.
 
 ### Attestations of version 0.1.1
 
 The attestations of version 0.1.1 carry the former login and the repository ID `1267203446`.
-Verify `find-my-files-v0.1.1-win-x64.zip` and `SHA256SUMS.txt` with these two commands instead of the last one:
+Verify `find-my-files-v0.1.1-win-x64.zip` and `SHA256SUMS.txt` with these two commands instead of the last two:
 
 ```powershell
 gh attestation download FILE --repo 34dipity/find-my-files
