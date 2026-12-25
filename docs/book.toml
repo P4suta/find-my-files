@@ -13,5 +13,5 @@ build-dir = "../build/docs-book"
 [output.html]
 default-theme = "navy"
 preferred-dark-theme = "navy"
-git-repository-url = "https://github.com/P4suta/find-my-files"
-edit-url-template = "https://github.com/P4suta/find-my-files/edit/main/docs/{path}"
+git-repository-url = "https://github.com/34dipity/find-my-files"
+edit-url-template = "https://github.com/34dipity/find-my-files/edit/main/docs/{path}"
