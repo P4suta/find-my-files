@@ -5,7 +5,7 @@ Instant filename search for Windows in a native WinUI 3 app.
 ## Installation
 
 ```sh
-explorer.exe https://github.com/P4suta/find-my-files/releases/latest
+explorer.exe https://github.com/34dipity/find-my-files/releases/latest
 ```
 
 ## Usage

@@ -1,6 +1,6 @@
 name = "`find-my-files`"
 summary = "Instant filename search for Windows in a native WinUI 3 app"
-install = "explorer.exe https://github.com/P4suta/find-my-files/releases/latest"
+install = "explorer.exe https://github.com/34dipity/find-my-files/releases/latest"
 usage_language = "powershell"
 usage = '.\FindMyFiles.exe'
 documentation_index = true
