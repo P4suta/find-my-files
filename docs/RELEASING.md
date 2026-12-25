@@ -63,11 +63,14 @@ foreach ($path in $firstParty) { signtool verify /pa /tw /v $path }
 gh attestation verify find-my-files-vX.Y.Z-win-x64.zip --repo 34dipity/find-my-files `
   --predicate-type https://github.com/P4suta/find-my-files/attestations/release/v1
 gh attestation verify find-my-files-vX.Y.Z-win-x64.zip --repo 34dipity/find-my-files `
-  --predicate-type https://cyclonedx.org/bom --format json --jq length
+  --predicate-type https://cyclonedx.org/bom --format json `
+  --jq '.[].verificationResult.statement.predicate.metadata.component.name'
 ```
 
 The first predicate type is a fixed identifier, so it keeps the former login.
-The last command prints `2` when both SBOM attestations pass, because it omits an attestation that fails.
+The last command prints the component name of each SBOM attestation that passes.
+Accept the ZIP only when it prints both `FindMyFiles` and `fmf-engine`, because it omits an attestation that fails.
+A repeated release job can attest an SBOM twice, so a name can appear more than once.
 
 ### Attestations of version 0.1.1
 
