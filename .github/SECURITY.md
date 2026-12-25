@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report security vulnerabilities **privately** via [GitHub Security Advisories](https://github.com/P4suta/find-my-files/security/advisories/new).
+Please report security vulnerabilities **privately** via [GitHub Security Advisories](https://github.com/34dipity/find-my-files/security/advisories/new).
 **Do not open a public issue for a vulnerability.**
 
 We aim to acknowledge a report within a few days and to ship a fix or mitigation as quickly as the severity warrants.

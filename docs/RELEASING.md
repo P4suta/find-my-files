@@ -60,8 +60,23 @@ $firstParty = @(
   "app\fmf-service.exe", "app\fmf_engine.dll"
 )
 foreach ($path in $firstParty) { signtool verify /pa /tw /v $path }
-gh attestation verify find-my-files-vX.Y.Z-win-x64.zip --repo P4suta/find-my-files
+gh attestation verify find-my-files-vX.Y.Z-win-x64.zip --repo 34dipity/find-my-files
 ```
+
+### Attestations of version 0.1.1
+
+The attestations of version 0.1.1 carry the former login and the repository ID `1267203446`.
+Verify `find-my-files-v0.1.1-win-x64.zip` and `SHA256SUMS.txt` with these two commands instead of the last one:
+
+```powershell
+gh attestation download FILE --repo 34dipity/find-my-files
+gh attestation verify FILE --bundle BUNDLE --repo P4suta/find-my-files --format json `
+  --jq '.[].verificationResult.signature.certificate.sourceRepositoryIdentifier'
+```
+
+`BUNDLE` is the file that the first command writes.
+Accept `FILE` only when each printed line is the repository ID.
+Add `--predicate-type https://cyclonedx.org/bom` to the second command to verify the SBOM attestations of the ZIP.
 
 ## Resume an existing draft
 
@@ -71,7 +86,7 @@ An existing run that owns the same identity prevents duplicate dispatch.
 If the automation workflow itself fails, the release controller accepts the same exact tag, commit, and numeric draft ID directly.
 
 ```powershell
-gh workflow run release.yml --repo P4suta/find-my-files --ref main `
+gh workflow run release.yml --repo 34dipity/find-my-files --ref main `
   -f tag_name=vX.Y.Z -f commit_sha=<40-hex tag commit> -f release_id=<numeric draft ID>
 ```
 
@@ -112,8 +127,8 @@ The owner maintains values directly in Doppler without sending them through chat
 Inspect names and access metadata only.
 GitHub can't return stored secret values.
 
-The signing identity retains audience `https://github.com/P4suta`, repository ID `1267203446`, owner ID `42543015`, and ref `refs/heads/main`.
-Its subject is `repo:P4suta/find-my-files:environment:release`.
+The signing identity needs audience `https://github.com/34dipity`, repository ID `1267203446`, owner ID `42543015`, and ref `refs/heads/main`.
+Give it the subject `repo:34dipity@42543015/find-my-files@1267203446:environment:release`.
 Restrict access to workflow_dispatch from release.yml or verify-doppler.yml at `refs/heads/main`.
 Keep its public ID in DOPPLER_SIGN_WINDOWS_IDENTITY_ID.
 Check the repository's OIDC subject customization before provisioning a replacement identity.
@@ -123,7 +138,7 @@ Run `mise x -- just lint-actions` before publishing workflow changes.
 After the reviewed cutover reaches main, run the read-only App verification:
 
 ```powershell
-gh workflow run verify-doppler.yml --repo P4suta/find-my-files --ref main
+gh workflow run verify-doppler.yml --repo 34dipity/find-my-files --ref main
 ```
 
 The default invocation skips signing verification.

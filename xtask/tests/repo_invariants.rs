@@ -11,6 +11,7 @@ const ENGINE_MANIFEST: &str = include_str!("../../engine/Cargo.toml");
 const XTASK_MANIFEST: &str = include_str!("../Cargo.toml");
 const FFI_MANIFEST: &str = include_str!("../../engine/crates/fmf-ffi/Cargo.toml");
 const CONTRACT_MANIFEST: &str = include_str!("../../engine/crates/fmf-contract/Cargo.toml");
+const LAUNCHER_BUILD: &str = include_str!("../../engine/crates/fmf-launcher/build.rs");
 const NATIVE_ENGINE: &str = include_str!("../../app/FindMyFiles/Engine/NativeEngine.cs");
 const APP_CSPROJ: &str = include_str!("../../app/FindMyFiles/FindMyFiles.csproj");
 const QUERY_MOD: &str = include_str!("../../engine/crates/fmf-runtime/src/query/mod.rs");
@@ -206,6 +207,21 @@ fn the_shipped_engine_dll_has_one_name_in_all_three_places() {
         )),
         "the csproj must copy the engine payload under its exact `{name}.dll` name"
     );
+}
+
+#[test]
+fn the_launcher_resource_names_the_workspace_repository() {
+    let engine = ENGINE_MANIFEST
+        .parse::<toml_edit::DocumentMut>()
+        .expect("valid engine manifest");
+    let repository = engine["workspace"]["package"]["repository"]
+        .as_str()
+        .expect("workspace repository");
+    let declared: Vec<&str> = LAUNCHER_BUILD
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("const PROJECT_URL: &str = "))
+        .collect();
+    assert_eq!(declared, [format!("\"{repository}\";")]);
 }
 
 #[test]

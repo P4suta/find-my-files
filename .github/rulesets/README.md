@@ -30,7 +30,7 @@ These JSON files are the version-controlled definition of this repo's branch [ru
 Re-export after a settings change (strips volatile fields):
 
 ```sh
-gh api repos/P4suta/find-my-files/rulesets/<id> \
+gh api repos/34dipity/find-my-files/rulesets/<id> \
   --jq 'del(.id,.node_id,.created_at,.updated_at,._links,.current_user_can_bypass,.source,.source_type)'
 ```
 

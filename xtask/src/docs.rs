@@ -131,7 +131,7 @@ mod tests {
         ] {
             let html = fs::read_to_string(site.join(page)).unwrap();
             let (intro, start) = html.split_once(r#"<section id="start">"#).unwrap();
-            let link = r#"href="https://github.com/P4suta/find-my-files/releases""#;
+            let link = r#"href="https://github.com/34dipity/find-my-files/releases""#;
             assert!(intro.split_once(link).unwrap().0.contains(notice));
             assert!(start.split_once(link).unwrap().0.contains(advice));
         }

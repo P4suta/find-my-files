@@ -1,6 +1,6 @@
 # Documentation
 
-Early Windows x64 releases are available from the [GitHub Releases page](https://github.com/P4suta/find-my-files/releases).
+Early Windows x64 releases are available from the [GitHub Releases page](https://github.com/34dipity/find-my-files/releases).
 
 The app searches file names and doesn't index file contents.
 
@@ -53,8 +53,8 @@ Read the [security model](SECURITY.md) for service and pipe details.
 
 Read the [design summary](SUMMARY.md), [technical research](RESEARCH.md), and [release guide](RELEASING.md) for project details.
 
-Browse the published [design book](https://p4suta.github.io/find-my-files/book/) for architecture decisions.
+Browse the published [design book](https://34dipity.github.io/find-my-files/book/) for architecture decisions.
 
 Read the repository's [contribution guide](../CONTRIBUTING.md) before changing code.
 
-The [product overview in English](https://p4suta.github.io/find-my-files/en/) and [product overview in Japanese](https://p4suta.github.io/find-my-files/) describe the app for users.
+The [product overview in English](https://34dipity.github.io/find-my-files/en/) and [product overview in Japanese](https://34dipity.github.io/find-my-files/) describe the app for users.

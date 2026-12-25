@@ -12,7 +12,7 @@ use std::process::Command;
 
 fn main() {
     const ICON: &str = "../../../app/FindMyFiles/Assets/AppIcon.ico";
-    const PROJECT_URL: &str = "https://github.com/P4suta/find-my-files";
+    const PROJECT_URL: &str = "https://github.com/34dipity/find-my-files";
     println!("cargo:rerun-if-changed={ICON}");
     println!("cargo:rerun-if-env-changed=FMF_BUILD_VERSION");
     println!("cargo:rerun-if-env-changed=CI");
