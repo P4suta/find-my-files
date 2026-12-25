@@ -380,7 +380,7 @@ pub fn render_buildinfo(
     commit_date: Option<&str>,
     source_commit: Option<&str>,
 ) -> Result<String> {
-    const SOURCE: &str = "https://github.com/P4suta/find-my-files";
+    const SOURCE: &str = "https://github.com/34dipity/find-my-files";
     let id = parse_identity(full);
     if let Some(commit) = source_commit {
         validate_source_commit(commit).context("invalid BUILDINFO source commit")?;
@@ -760,6 +760,7 @@ version = \"0.1.1\"
         assert!(body.contains("version:  0.1.0\n"));
         assert!(body.contains("channel:  stable\n"));
         assert!(body.contains("date:     2026-06-29\n"));
+        assert!(body.contains("source:   https://github.com/34dipity/find-my-files\n"));
         assert!(!body.contains("commit:"));
     }
 

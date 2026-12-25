@@ -8,7 +8,7 @@ use clap::ValueEnum;
 
 use crate::{checksum::sha256_hex, cmd, paths};
 
-const OCOMMENT_URL: &str = "https://github.com/P4suta/OComment";
+const OCOMMENT_URL: &str = "https://github.com/34dipity/OComment";
 const KANI_RELEASES_URL: &str = "https://github.com/model-checking/kani/releases/download";
 const BITWUZLA_RELEASES_URL: &str = "https://github.com/bitwuzla/bitwuzla/releases/download";
 const Z3_RELEASES_URL: &str = "https://github.com/Z3Prover/z3/releases/download";
@@ -326,4 +326,25 @@ pub fn install(tool: Tool) -> Result<()> {
         Tool::Z3 => install_z3(&destination)?,
     }
     expose(&destination.join("bin"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn comment_tool_uses_the_pinned_source() {
+        let pins = fs::read_to_string(paths::repo_root().join("mise.toml"))
+            .unwrap()
+            .parse::<toml_edit::DocumentMut>()
+            .unwrap();
+        let sources: Vec<&str> = pins["tools"]
+            .as_table()
+            .unwrap()
+            .iter()
+            .filter_map(|(tool, _)| tool.strip_prefix("cargo:"))
+            .filter(|source| source.ends_with("/OComment"))
+            .collect();
+        assert_eq!(sources, [OCOMMENT_URL]);
+    }
 }

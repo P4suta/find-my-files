@@ -629,7 +629,7 @@ Licensing: FindMyFiles is Apache-2.0 — full text in  LICENSE.txt  (here). The
 third-party code it bundles (.NET runtime, Windows App SDK, Rust crates, ...) is
 attributed in  THIRD-PARTY-NOTICES.txt  (here).
 
-Apache-2.0  -  https://github.com/P4suta/find-my-files
+Apache-2.0  -  https://github.com/34dipity/find-my-files
 
 --------------------------------------------------------------------------
 
@@ -662,7 +662,7 @@ Windows が検索サービスを登録します。
 同梱する第三者コード(.NET ランタイム/Windows App SDK/Rust クレート ほか)の
 帰属表示はこのフォルダーの  THIRD-PARTY-NOTICES.txt  にあります。
 
-Apache-2.0  -  https://github.com/P4suta/find-my-files
+Apache-2.0  -  https://github.com/34dipity/find-my-files
 ";
 
 #[cfg(test)]
@@ -834,6 +834,12 @@ mod tests {
             let (before, _) = guide.split_once(launch).expect("launch instructions");
             assert!(before.contains(notice));
         }
+    }
+
+    #[test]
+    fn shipped_readme_links_the_repository_in_both_languages() {
+        let link = "Apache-2.0  -  https://github.com/34dipity/find-my-files\n";
+        assert_eq!(README.matches(link).count(), 2);
     }
 
     #[test]
